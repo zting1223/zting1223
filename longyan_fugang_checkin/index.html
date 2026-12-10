@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>龍巖富岡｜入園登記</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pine: {
+              50: '#F2F6F4',
+              100: '#E0EBE5',
+              200: '#C2D7CC',
+              600: '#355A4B',
+              700: '#2C4A3E',
+              800: '#223B31',
+              900: '#192C24',
+            },
+            stonewarm: {
+              50: '#FAF9F6',
+              100: '#F4F1EA',
+              200: '#E7E2D8',
+              300: '#D4CCC0',
+              500: '#78736A',
+              700: '#494640',
+              900: '#232624',
+            },
+            bronze: {
+              50: '#FAF6EE',
+              100: '#F2E8D5',
+              500: '#A6895B',
+              600: '#8C6F43',
+              700: '#705834',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #232624;
+      background-image: radial-gradient(circle at 18% 0%, rgba(44, 74, 62, 0.06) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 15%, rgba(166, 137, 91, 0.07) 0%, transparent 40%);
+      min-height: 100vh;
+    }
+    .reason-card {
+      transition: all 0.18s ease;
+    }
+    .reason-card[aria-checked="true"] {
+      border-color: #2C4A3E;
+      background-color: #F2F6F4;
+      box-shadow: 0 0 0 2px rgba(44, 74, 62, 0.18);
+    }
+    .reason-card[aria-checked="true"] .reason-dot {
+      border-color: #2C4A3E;
+      background-color: #2C4A3E;
+    }
+    .reason-card[aria-checked="true"] .reason-dot::after {
+      content: '';
+      display: block;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+    }
+    .fade-in {
+      animation: fadeIn 0.24s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-pine-100 selection:text-pine-900">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stonewarm-200">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button id="btnLogoHome" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-pine-700 text-white flex items-center justify-center shadow-sm group-hover:bg-pine-800 transition-colors shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3c-2.5 3-4 6.2-4 9.5A4 4 0 0 0 12 16.5a4 4 0 0 0 4-4C16 9.2 14.5 6 12 3Z"/>
+            <path d="M12 16.5V21"/>
+            <path d="M8 14c-2.6-.5-4.5-2.3-5-5 2.7.2 4.8 1.5 6 3.5"/>
+            <path d="M16 14c2.6-.5 4.5-2.3 5-5-2.7.2-4.8 1.5-6 3.5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-serif font-semibold text-base sm:text-lg text-pine-900 tracking-wide truncate">龍巖富岡</div>
+          <div id="liveClock" class="text-xs text-stonewarm-500 font-medium truncate">載入時間中...</div>
+        </div>
+      </button>
+
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-pine-50 text-pine-800 border border-pine-100 shrink-0">
+        入園登記
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- VIEW 1: IDENTITY SELECTION (HOME) -->
+    <section id="viewHome" class="fade-in">
+      <div class="text-center mb-8 sm:mb-10">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-bronze-50 text-bronze-700 border border-bronze-100 mb-3">
+          入園登記
+        </span>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold text-pine-900 tracking-wide mb-2.5">您好，請選擇您的入園身份</h1>
+        <p class="text-sm sm:text-base text-stonewarm-500 max-w-md mx-auto">為維護園區安寧與服務品質，請依您的身份點選下方入口完成入園登記。</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        <!-- Visitor Card -->
+        <button id="btnSelectVisitor" type="button" class="group text-left bg-white rounded-2xl p-6 sm:p-7 border border-stonewarm-200 shadow-sm hover:shadow-md hover:border-pine-600 transition-all focus:outline-none focus:ring-2 focus:ring-pine-600 focus:ring-offset-2">
+          <div class="flex items-start justify-between mb-5">
+            <div class="w-14 h-14 rounded-2xl bg-pine-50 text-pine-700 flex items-center justify-center group-hover:bg-pine-700 group-hover:text-white transition-colors">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <span class="inline-flex items-center text-xs font-medium text-pine-700 bg-pine-50 px-2.5 py-1 rounded-full">訪客專用</span>
+          </div>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-pine-900 mb-2">訪客入園</h2>
+          <p class="text-sm text-stonewarm-500 leading-relaxed mb-5">家屬親友祭拜追思、園區參觀了解或辦理晉塔相關事宜。</p>
+          <div class="pt-4 border-t border-stonewarm-100 flex items-center justify-between text-sm font-semibold text-pine-700 group-hover:text-pine-900">
+            <span>前往訪客登記頁</span>
+            <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Sales Card -->
+        <button id="btnSelectSales" type="button" class="group text-left bg-white rounded-2xl p-6 sm:p-7 border border-stonewarm-200 shadow-sm hover:shadow-md hover:border-bronze-500 transition-all focus:outline-none focus:ring-2 focus:ring-bronze-500 focus:ring-offset-2">
+          <div class="flex items-start justify-between mb-5">
+            <div class="w-14 h-14 rounded-2xl bg-bronze-50 text-bronze-700 flex items-center justify-center group-hover:bg-bronze-600 group-hover:text-white transition-colors">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+              </svg>
+            </div>
+            <span class="inline-flex items-center text-xs font-medium text-bronze-700 bg-bronze-50 px-2.5 py-1 rounded-full">業務專用</span>
+          </div>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-pine-900 mb-2">業務入園</h2>
+          <p class="text-sm text-stonewarm-500 leading-relaxed mb-5">各營業處業務同仁帶看參觀、陪同家屬祭拜或協助晉塔。</p>
+          <div class="pt-4 border-t border-stonewarm-100 flex items-center justify-between text-sm font-semibold text-bronze-700 group-hover:text-bronze-600">
+            <span>前往業務登記頁</span>
+            <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+          </div>
+        </button>
+      </div>
+
+      <!-- Subtle Park Notice -->
+      <div class="mt-8 rounded-2xl bg-white/70 border border-stonewarm-200 px-5 py-4 flex items-start gap-3 text-xs sm:text-sm text-stonewarm-500">
+        <svg class="w-5 h-5 text-pine-700 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 16v-4"/>
+          <path d="M12 8h.01"/>
+        </svg>
+        <p class="leading-relaxed">本登記資料僅供園區入園管理與接待服務聯繫使用，完成登記後即可入園。如有任何協助需求，請洽園區服務台。</p>
+      </div>
+    </section>
+
+    <!-- VIEW 2A: VISITOR CHECK-IN PAGE -->
+    <section id="viewVisitor" class="hidden fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <button id="btnVisitorBack" type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-stonewarm-700 hover:text-pine-800 transition-colors py-1">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          <span>返回身份選擇</span>
+        </button>
+
+        <div class="inline-flex rounded-xl bg-stonewarm-200/70 p-1" role="tablist" aria-label="切換身份頁面">
+          <button type="button" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-pine-900 shadow-sm">訪客頁面</button>
+          <button id="btnSwitchToSales" type="button" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stonewarm-700 hover:text-pine-900 transition-colors">切換業務</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stonewarm-200 shadow-sm overflow-hidden">
+        <div class="bg-pine-700 px-6 py-5 text-white flex items-center justify-between">
+          <div>
+            <div class="text-xs uppercase tracking-widest text-pine-200 font-medium mb-1">VISITOR CHECK-IN</div>
+            <h2 class="font-serif text-xl sm:text-2xl font-semibold">訪客入園登記</h2>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+        </div>
+
+        <form id="visitorForm" class="p-6 sm:p-8 space-y-6" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="visitorName" class="block text-sm font-semibold text-stonewarm-900 mb-2">
+                姓名 <span class="text-red-600">*</span>
+              </label>
+              <input id="visitorName" name="name" type="text" autocomplete="name" placeholder="請輸入您的姓名" required
+                class="w-full h-12 px-4 rounded-xl border border-stonewarm-300 bg-stonewarm-50/50 text-base text-stonewarm-900 placeholder:text-stonewarm-500/60 focus:bg-white focus:border-pine-700 focus:ring-2 focus:ring-pine-700/15 focus:outline-none transition" />
+              <p id="errVisitorName" class="hidden mt-1.5 text-xs text-red-600 font-medium">請填寫姓名</p>
+            </div>
+
+            <div>
+              <label for="visitorPhone" class="block text-sm font-semibold text-stonewarm-900 mb-2">
+                手機 <span class="text-red-600">*</span>
+              </label>
+              <input id="visitorPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="例如：0912345678" maxlength="12" required
+                class="w-full h-12 px-4 rounded-xl border border-stonewarm-300 bg-stonewarm-50/50 text-base text-stonewarm-900 placeholder:text-stonewarm-500/60 focus:bg-white focus:border-pine-700 focus:ring-2 focus:ring-pine-700/15 focus:outline-none transition" />
+              <p id="errVisitorPhone" class="hidden mt-1.5 text-xs text-red-600 font-medium">請輸入正確的手機號碼（如 09 開頭共 10 碼）</p>
+            </div>
+          </div>
+
+          <div>
+            <label for="visitorCount" class="block text-sm font-semibold text-stonewarm-900 mb-2">
+              人數 <span class="text-red-600">*</span>
+            </label>
+            <div class="flex items-center gap-3 max-w-xs">
+              <button id="btnVisitorMinus" type="button" aria-label="減少人數"
+                class="w-12 h-12 rounded-xl border border-stonewarm-300 bg-stonewarm-50 hover:bg-stonewarm-100 active:scale-95 text-pine-900 text-xl font-semibold flex items-center justify-center transition">
+                −
+              </button>
+              <div class="relative flex-1">
+                <input id="visitorCount" name="count" type="number" min="1" max="100" value="1" required
+                  class="w-full h-12 px-4 text-center rounded-xl border border-stonewarm-300 bg-white text-lg font-semibold text-pine-900 focus:border-pine-700 focus:ring-2 focus:ring-pine-700/15 focus:outline-none" />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-stonewarm-500 pointer-events-none">位</span>
+              </div>
+              <button id="btnVisitorPlus" type="button" aria-label="增加人數"
+                class="w-12 h-12 rounded-xl border border-stonewarm-300 bg-stonewarm-50 hover:bg-stonewarm-100 active:scale-95 text-pine-900 text-xl font-semibold flex items-center justify-center transition">
+                ＋
+              </button>
+            </div>
+            <p id="errVisitorCount" class="hidden mt-1.5 text-xs text-red-600 font-medium">請輸入至少 1 位入園人數</p>
+          </div>
+
+          <div>
+            <span class="block text-sm font-semibold text-stonewarm-900 mb-2.5">
+              入園原因 <span class="text-red-600">*</span>
+            </span>
+            <div id="visitorReasonGroup" class="grid grid-cols-3 gap-3" role="radiogroup" aria-label="訪客入園原因">
+              <button type="button" role="radio" aria-checked="false" data-reason="參觀"
+                class="reason-card flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-stonewarm-300 bg-white hover:border-pine-600 text-center focus:outline-none">
+                <div class="w-full flex justify-end">
+                  <span class="reason-dot w-4 h-4 rounded-full border-2 border-stonewarm-300 flex items-center justify-center"></span>
+                </div>
+                <svg class="w-6 h-6 text-pine-700 -mt-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+                <span class="text-base font-semibold text-pine-900">參觀</span>
+              </button>
+
+              <button type="button" role="radio" aria-checked="false" data-reason="祭拜"
+                class="reason-card flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-stonewarm-300 bg-white hover:border-pine-600 text-center focus:outline-none">
+                <div class="w-full flex justify-end">
+                  <span class="reason-dot w-4 h-4 rounded-full border-2 border-stonewarm-300 flex items-center justify-center"></span>
+                </div>
+                <svg class="w-6 h-6 text-pine-700 -mt-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2c-2 2.5-3 5-3 7.5a3 3 0 0 0 6 0C15 7 14 4.5 12 2Z"/>
+                  <path d="M6 15h12l-1.5 6h-9L6 15Z"/>
+                  <path d="M9 15v-2a3 3 0 0 1 6 0v2"/>
+                </svg>
+                <span class="text-base font-semibold text-pine-900">祭拜</span>
+              </button>
+
+              <button type="button" role="radio" aria-checked="false" data-reason="晉塔"
+                class="reason-card flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-stonewarm-300 bg-white hover:border-pine-600 text-center focus:outline-none">
+                <div class="w-full flex justify-end">
+                  <span class="reason-dot w-4 h-4 rounded-full border-2 border-stonewarm-300 flex items-center justify-center"></span>
+                </div>
+                <svg class="w-6 h-6 text-pine-700 -mt-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 21h18"/>
+                  <path d="M5 21V11l7-7 7 7v10"/>
+                  <path d="M9 21v-6h6v6"/>
+                </svg>
+                <span class="text-base font-semibold text-pine-900">晉塔</span>
+              </button>
+            </div>
+            <p id="errVisitorReason" class="hidden mt-1.5 text-xs text-red-600 font-medium">請選擇一項入園原因</p>
+          </div>
+
+          <div class="pt-2">
+            <button id="btnVisitorSubmit" type="submit" class="w-full h-13 py-3.5 rounded-xl bg-pine-700 hover:bg-pine-800 disabled:opacity-60 active:scale-[0.99] text-white text-base font-semibold shadow-sm transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <span id="visitorSubmitLabel">完成訪客入園登記</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 2B: SALES REP CHECK-IN PAGE -->
+    <section id="viewSales" class="hidden fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <button id="btnSalesBack" type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-stonewarm-700 hover:text-pine-800 transition-colors py-1">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          <span>返回身份選擇</span>
+        </button>
+
+        <div class="inline-flex rounded-xl bg-stonewarm-200/70 p-1" role="tablist" aria-label="切換身份頁面">
+          <button id="btnSwitchToVisitor" type="button" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stonewarm-700 hover:text-pine-900 transition-colors">切換訪客</button>
+          <button type="button" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-bronze-700 shadow-sm">業務頁面</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stonewarm-200 shadow-sm overflow-hidden">
+        <div class="bg-bronze-600 px-6 py-5 text-white flex items-center justify-between">
+          <div>
+            <div class="text-xs uppercase tracking-widest text-bronze-100 font-medium mb-1">SALES CHECK-IN</div>
+            <h2 class="font-serif text-xl sm:text-2xl font-semibold">業務入園登記</h2>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+            </svg>
+          </div>
+        </div>
+
+        <form id="salesForm" class="p-6 sm:p-8 space-y-6" novalidate>
+          <div>
+            <label for="salesBranch" class="block text-sm font-semibold text-stonewarm-900 mb-2">
+              營業處 <span class="text-red-600">*</span>
+            </label>
+            <input id="salesBranch" name="branch" type="text" placeholder="請輸入所屬營業處（例如：桃園營業處）" required
+              class="w-full h-12 px-4 rounded-xl border border-stonewarm-300 bg-stonewarm-50/50 text-base text-stonewarm-900 placeholder:text-stonewarm-500/60 focus:bg-white focus:border-bronze-600 focus:ring-2 focus:ring-bronze-600/15 focus:outline-none transition" />
+            <p id="errSalesBranch" class="hidden mt-1.5 text-xs text-red-600 font-medium">請填寫所屬營業處</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="salesName" class="block text-sm font-semibold text-stonewarm-900 mb-2">
+                姓名 <span class="text-red-600">*</span>
+              </label>
+              <input id="salesName" name="name" type="text" autocomplete="name" placeholder="請輸入業務姓名" required
+                class="w-full h-12 px-4 rounded-xl border border-stonewarm-300 bg-stonewarm-50/50 text-base text-stonewarm-900 placeholder:text-stonewarm-500/60 focus:bg-white focus:border-bronze-600 focus:ring-2 focus:ring-bronze-600/15 focus:outline-none transition" />
+              <p id="errSalesName" class="hidden mt-1.5 text-xs text-red-600 font-medium">請填寫業務姓名</p>
+            </div>
+
+            <div>
+              <label for="salesPhone" class="block text-sm font-semibold text-stonewarm-900 mb-2">
+                手機 <span class="text-red-600">*</span>
+              </label>
+              <input id="salesPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="例如：0912345678" maxlength="12" required
+                class="w-full h-12 px-4 rounded-xl border border-stonewarm-300 bg-stonewarm-50/50 text-base text-stonewarm-900 placeholder:text-stonewarm-500/60 focus:bg-white focus:border-bronze-600 focus:ring-2 focus:ring-bronze-600/15 focus:outline-none transition" />
+              <p id="errSalesPhone" class="hidden mt-1.5 text-xs text-red-600 font-medium">請輸入正確的手機號碼（如 09 開頭共 10 碼）</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="salesRepCount" class="block text-sm font-semibold text-stonewarm-900 mb-2">
+                業務人數 <span class="text-red-600">*</span>
+              </label>
+              <div class="flex items-center gap-3">
+                <button id="btnSalesRepMinus" type="button" aria-label="減少業務人數"
+                  class="w-12 h-12 rounded-xl border border-stonewarm-300 bg-stonewarm-50 hover:bg-stonewarm-100 active:scale-95 text-pine-900 text-xl font-semibold flex items-center justify-center transition shrink-0">
+                  −
+                </button>
+                <div class="relative flex-1">
+                  <input id="salesRepCount" name="salesRepCount" type="number" min="1" max="100" value="1" required
+                    class="w-full h-12 px-4 text-center rounded-xl border border-stonewarm-300 bg-white text-lg font-semibold text-pine-900 focus:border-bronze-600 focus:ring-2 focus:ring-bronze-600/15 focus:outline-none" />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-stonewarm-500 pointer-events-none">位</span>
+                </div>
+                <button id="btnSalesRepPlus" type="button" aria-label="增加業務人數"
+                  class="w-12 h-12 rounded-xl border border-stonewarm-300 bg-stonewarm-50 hover:bg-stonewarm-100 active:scale-95 text-pine-900 text-xl font-semibold flex items-center justify-center transition shrink-0">
+                  ＋
+                </button>
+              </div>
+              <p id="errSalesRepCount" class="hidden mt-1.5 text-xs text-red-600 font-medium">請輸入至少 1 位業務人數</p>
+            </div>
+
+            <div>
+              <label for="salesClientCount" class="block text-sm font-semibold text-stonewarm-900 mb-2">
+                客戶人數 <span class="text-red-600">*</span>
+              </label>
+              <div class="flex items-center gap-3">
+                <button id="btnSalesMinus" type="button" aria-label="減少客戶人數"
+                  class="w-12 h-12 rounded-xl border border-stonewarm-300 bg-stonewarm-50 hover:bg-stonewarm-100 active:scale-95 text-pine-900 text-xl font-semibold flex items-center justify-center transition shrink-0">
+                  −
+                </button>
+                <div class="relative flex-1">
+                  <input id="salesClientCount" name="clientCount" type="number" min="0" max="100" value="1" required
+                    class="w-full h-12 px-4 text-center rounded-xl border border-stonewarm-300 bg-white text-lg font-semibold text-pine-900 focus:border-bronze-600 focus:ring-2 focus:ring-bronze-600/15 focus:outline-none" />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-stonewarm-500 pointer-events-none">位</span>
+                </div>
+                <button id="btnSalesPlus" type="button" aria-label="增加客戶人數"
+                  class="w-12 h-12 rounded-xl border border-stonewarm-300 bg-stonewarm-50 hover:bg-stonewarm-100 active:scale-95 text-pine-900 text-xl font-semibold flex items-center justify-center transition shrink-0">
+                  ＋
+                </button>
+              </div>
+              <p class="mt-1.5 text-xs text-stonewarm-500">若為業務單獨入園勘查，客戶人數可填寫 0。</p>
+              <p id="errSalesCount" class="hidden mt-1 text-xs text-red-600 font-medium">請輸入有效的客戶人數（0 或以上）</p>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-sm font-semibold text-stonewarm-900 mb-2.5">
+              入園原因 <span class="text-red-600">*</span>
+            </span>
+            <div id="salesReasonGroup" class="grid grid-cols-3 gap-3" role="radiogroup" aria-label="業務入園原因">
+              <button type="button" role="radio" aria-checked="false" data-reason="參觀"
+                class="reason-card flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-stonewarm-300 bg-white hover:border-pine-600 text-center focus:outline-none">
+                <div class="w-full flex justify-end">
+                  <span class="reason-dot w-4 h-4 rounded-full border-2 border-stonewarm-300 flex items-center justify-center"></span>
+                </div>
+                <svg class="w-6 h-6 text-bronze-600 -mt-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+                <span class="text-base font-semibold text-pine-900">參觀</span>
+              </button>
+
+              <button type="button" role="radio" aria-checked="false" data-reason="祭拜"
+                class="reason-card flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-stonewarm-300 bg-white hover:border-pine-600 text-center focus:outline-none">
+                <div class="w-full flex justify-end">
+                  <span class="reason-dot w-4 h-4 rounded-full border-2 border-stonewarm-300 flex items-center justify-center"></span>
+                </div>
+                <svg class="w-6 h-6 text-bronze-600 -mt-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2c-2 2.5-3 5-3 7.5a3 3 0 0 0 6 0C15 7 14 4.5 12 2Z"/>
+                  <path d="M6 15h12l-1.5 6h-9L6 15Z"/>
+                  <path d="M9 15v-2a3 3 0 0 1 6 0v2"/>
+                </svg>
+                <span class="text-base font-semibold text-pine-900">祭拜</span>
+              </button>
+
+              <button type="button" role="radio" aria-checked="false" data-reason="晉塔"
+                class="reason-card flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-stonewarm-300 bg-white hover:border-pine-600 text-center focus:outline-none">
+                <div class="w-full flex justify-end">
+                  <span class="reason-dot w-4 h-4 rounded-full border-2 border-stonewarm-300 flex items-center justify-center"></span>
+                </div>
+                <svg class="w-6 h-6 text-bronze-600 -mt-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 21h18"/>
+                  <path d="M5 21V11l7-7 7 7v10"/>
+                  <path d="M9 21v-6h6v6"/>
+                </svg>
+                <span class="text-base font-semibold text-pine-900">晉塔</span>
+              </button>
+            </div>
+            <p id="errSalesReason" class="hidden mt-1.5 text-xs text-red-600 font-medium">請選擇一項入園原因</p>
+          </div>
+
+          <div class="pt-2">
+            <button id="btnSalesSubmit" type="submit" class="w-full h-13 py-3.5 rounded-xl bg-bronze-600 hover:bg-bronze-700 disabled:opacity-60 active:scale-[0.99] text-white text-base font-semibold shadow-sm transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+              <span id="salesSubmitLabel">完成業務入園登記</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CHECK-IN SUCCESS PASS -->
+    <section id="viewSuccess" class="hidden fade-in">
+      <div class="bg-white rounded-2xl border border-stonewarm-200 shadow-sm overflow-hidden max-w-lg mx-auto">
+        <div class="bg-pine-700 px-6 py-7 text-center text-white">
+          <div class="w-14 h-14 rounded-full bg-white/15 mx-auto mb-3.5 flex items-center justify-center">
+            <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </div>
+          <h2 class="font-serif text-2xl font-bold mb-1">入園登記完成</h2>
+          <p id="successTime" class="text-sm text-pine-100">2026/12/05 21:03:36</p>
+        </div>
+
+        <div class="p-6 sm:p-7">
+          <div class="flex items-center justify-between pb-4 mb-4 border-b border-dashed border-stonewarm-300">
+            <span class="text-xs font-medium text-stonewarm-500">登記編號</span>
+            <span id="successCode" class="font-mono text-sm font-semibold text-pine-900 bg-stonewarm-100 px-2.5 py-1 rounded-lg">#20261205-001</span>
+          </div>
+
+          <dl id="successDetails" class="space-y-3 text-sm"></dl>
+
+          <div class="mt-7">
+            <button id="btnSuccessHome" type="button" class="w-full py-3.5 px-4 rounded-xl bg-pine-700 hover:bg-pine-800 text-white text-sm font-semibold transition text-center">
+              返回首頁（下一位登記）
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-pine-900 text-white text-sm font-medium shadow-lg fade-in" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      // ============================================================
+      // 【重要設定】請將您的 Google Apps Script 網頁應用程式網址貼在下方引號內
+      // 範例：const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+      // 留空時將僅儲存於本機瀏覽器（供預覽或單機平板使用）
+      // ============================================================
+      const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzUo4SRgTwmJymIDMMY_SwifmZsEqMRCME7qh-caEZasr5g_wmMt6_J1Z1Nf3nv7YZC/exec';
+
+      const STORAGE_KEY = 'memorial_park_checkin_records_v1';
+
+      let records = [];
+      let visitorReason = '';
+      let salesReason = '';
+      let toastTimer = null;
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {
+          // Fallback to in-memory
+        }
+        return [];
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 3000);
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const hh = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        const day = weekdays[now.getDay()];
+        document.getElementById('liveClock').textContent = `${yyyy}/${mm}/${dd} (${day}) ${hh}:${min}`;
+      }
+
+      function formatTimestamp(dateObj) {
+        const yyyy = dateObj.getFullYear();
+        const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const dd = String(dateObj.getDate()).padStart(2, '0');
+        const hh = String(dateObj.getHours()).padStart(2, '0');
+        const min = String(dateObj.getMinutes()).padStart(2, '0');
+        const ss = String(dateObj.getSeconds()).padStart(2, '0');
+        return `${yyyy}/${mm}/${dd} ${hh}:${min}:${ss}`;
+      }
+
+      function generateCheckinCode(dateObj) {
+        const yyyy = dateObj.getFullYear();
+        const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const dd = String(dateObj.getDate()).padStart(2, '0');
+        const suffix = String(Math.floor(100 + Math.random() * 900));
+        return `#${yyyy}${mm}${dd}-${suffix}`;
+      }
+
+      async function syncToGoogleSheet(record) {
+        if (!GOOGLE_SHEET_WEBAPP_URL) {
+          return { synced: false, localOnly: true };
+        }
+        const res = await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'append', record })
+        });
+        if (!res.ok) {
+          throw new Error('伺服器回應異常');
+        }
+        const data = await res.json();
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || '寫入試算表失敗');
+        }
+        return { synced: true, code: data.code || record.code };
+      }
+
+      const views = {
+        home: document.getElementById('viewHome'),
+        visitor: document.getElementById('viewVisitor'),
+        sales: document.getElementById('viewSales'),
+        success: document.getElementById('viewSuccess')
+      };
+
+      function switchView(target) {
+        Object.keys(views).forEach((key) => {
+          if (key === target) {
+            views[key].classList.remove('hidden');
+          } else {
+            views[key].classList.add('hidden');
+          }
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function isValidPhone(raw) {
+        const digits = raw.replace(/[\s-]/g, '');
+        return /^09\d{8}$/.test(digits) || /^\d{8,12}$/.test(digits);
+      }
+
+      function normalizePhone(raw) {
+        return raw.replace(/[\s-]/g, '');
+      }
+
+      function setupReasonGroup(groupId, onChange) {
+        const group = document.getElementById(groupId);
+        const buttons = Array.from(group.querySelectorAll('button[role="radio"]'));
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            buttons.forEach((b) => b.setAttribute('aria-checked', 'false'));
+            btn.setAttribute('aria-checked', 'true');
+            onChange(btn.dataset.reason);
+          });
+        });
+        return function resetGroup() {
+          buttons.forEach((b) => b.setAttribute('aria-checked', 'false'));
+          onChange('');
+        };
+      }
+
+      const resetVisitorReasons = setupReasonGroup('visitorReasonGroup', (val) => {
+        visitorReason = val;
+        document.getElementById('errVisitorReason').classList.add('hidden');
+      });
+
+      const resetSalesReasons = setupReasonGroup('salesReasonGroup', (val) => {
+        salesReason = val;
+        document.getElementById('errSalesReason').classList.add('hidden');
+      });
+
+      function bindStepper(minusId, plusId, inputId, minVal) {
+        const input = document.getElementById(inputId);
+        document.getElementById(minusId).addEventListener('click', () => {
+          const val = parseInt(input.value, 10);
+          const next = isNaN(val) ? minVal : Math.max(minVal, val - 1);
+          input.value = String(next);
+        });
+        document.getElementById(plusId).addEventListener('click', () => {
+          const val = parseInt(input.value, 10);
+          const next = isNaN(val) ? Math.max(1, minVal) : Math.min(100, val + 1);
+          input.value = String(next);
+        });
+      }
+
+      bindStepper('btnVisitorMinus', 'btnVisitorPlus', 'visitorCount', 1);
+      bindStepper('btnSalesRepMinus', 'btnSalesRepPlus', 'salesRepCount', 1);
+      bindStepper('btnSalesMinus', 'btnSalesPlus', 'salesClientCount', 0);
+
+      function showSuccessPass(record) {
+        document.getElementById('successTime').textContent = record.timestamp;
+        document.getElementById('successCode').textContent = record.code;
+
+        const rows = [];
+        rows.push({
+          label: '入園身份',
+          value: record.role,
+          badge: record.role === '訪客'
+            ? 'bg-pine-50 text-pine-800 border border-pine-200'
+            : 'bg-bronze-50 text-bronze-700 border border-bronze-100'
+        });
+        if (record.role === '業務') {
+          rows.push({ label: '營業處', value: record.branch });
+        }
+        rows.push({ label: '姓名', value: record.name });
+        rows.push({ label: '手機', value: record.phone });
+        if (record.role === '業務') {
+          rows.push({ label: '業務人數', value: `${record.salesCount != null ? record.salesCount : 1} 位` });
+          rows.push({ label: '客戶人數', value: `${record.count} 位` });
+        } else {
+          rows.push({ label: '入園人數', value: `${record.count} 位` });
+        }
+        rows.push({ label: '入園原因', value: record.reason });
+
+        const dl = document.getElementById('successDetails');
+        dl.innerHTML = '';
+        rows.forEach((row) => {
+          const div = document.createElement('div');
+          div.className = 'flex items-center justify-between gap-4 py-1';
+          const dt = document.createElement('dt');
+          dt.className = 'text-stonewarm-500';
+          dt.textContent = row.label;
+          const dd = document.createElement('dd');
+          dd.className = row.badge
+            ? `px-2.5 py-0.5 rounded-full text-xs font-semibold ${row.badge}`
+            : 'font-semibold text-stonewarm-900 text-right';
+          dd.textContent = row.value;
+          div.appendChild(dt);
+          div.appendChild(dd);
+          dl.appendChild(div);
+        });
+
+        switchView('success');
+      }
+
+      document.getElementById('visitorForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('visitorName');
+        const phoneInput = document.getElementById('visitorPhone');
+        const countInput = document.getElementById('visitorCount');
+        const submitBtn = document.getElementById('btnVisitorSubmit');
+        const submitLabel = document.getElementById('visitorSubmitLabel');
+
+        const name = nameInput.value.trim();
+        const phone = phoneInput.value.trim();
+        const count = parseInt(countInput.value, 10);
+
+        let valid = true;
+        document.getElementById('errVisitorName').classList.toggle('hidden', !!name);
+        if (!name) valid = false;
+
+        const phoneOk = isValidPhone(phone);
+        document.getElementById('errVisitorPhone').classList.toggle('hidden', phoneOk);
+        if (!phoneOk) valid = false;
+
+        const countOk = !isNaN(count) && count >= 1;
+        document.getElementById('errVisitorCount').classList.toggle('hidden', countOk);
+        if (!countOk) valid = false;
+
+        document.getElementById('errVisitorReason').classList.toggle('hidden', !!visitorReason);
+        if (!visitorReason) valid = false;
+
+        if (!valid) {
+          showToast('請確認紅色提示的必填欄位');
+          return;
+        }
+
+        const now = new Date();
+        const newRecord = {
+          id: `${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+          code: generateCheckinCode(now),
+          timestamp: formatTimestamp(now),
+          role: '訪客',
+          branch: '',
+          name,
+          phone: normalizePhone(phone),
+          salesCount: '',
+          count,
+          reason: visitorReason
+        };
+
+        submitBtn.disabled = true;
+        submitLabel.textContent = '資料送出中...';
+        try {
+          const result = await syncToGoogleSheet(newRecord);
+          if (result.code) newRecord.code = result.code;
+
+          records = loadRecords();
+          records.unshift(newRecord);
+          saveRecords();
+
+          e.target.reset();
+          countInput.value = '1';
+          resetVisitorReasons();
+          showSuccessPass(newRecord);
+        } catch (err) {
+          showToast('網路連線異常，請再試一次或通知服務台');
+        } finally {
+          submitBtn.disabled = false;
+          submitLabel.textContent = '完成訪客入園登記';
+        }
+      });
+
+      document.getElementById('salesForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const branchInput = document.getElementById('salesBranch');
+        const nameInput = document.getElementById('salesName');
+        const phoneInput = document.getElementById('salesPhone');
+        const repCountInput = document.getElementById('salesRepCount');
+        const countInput = document.getElementById('salesClientCount');
+        const submitBtn = document.getElementById('btnSalesSubmit');
+        const submitLabel = document.getElementById('salesSubmitLabel');
+
+        const branch = branchInput.value.trim();
+        const name = nameInput.value.trim();
+        const phone = phoneInput.value.trim();
+        const repCount = parseInt(repCountInput.value, 10);
+        const count = parseInt(countInput.value, 10);
+
+        let valid = true;
+        document.getElementById('errSalesBranch').classList.toggle('hidden', !!branch);
+        if (!branch) valid = false;
+
+        document.getElementById('errSalesName').classList.toggle('hidden', !!name);
+        if (!name) valid = false;
+
+        const phoneOk = isValidPhone(phone);
+        document.getElementById('errSalesPhone').classList.toggle('hidden', phoneOk);
+        if (!phoneOk) valid = false;
+
+        const repCountOk = !isNaN(repCount) && repCount >= 1;
+        document.getElementById('errSalesRepCount').classList.toggle('hidden', repCountOk);
+        if (!repCountOk) valid = false;
+
+        const countOk = !isNaN(count) && count >= 0;
+        document.getElementById('errSalesCount').classList.toggle('hidden', countOk);
+        if (!countOk) valid = false;
+
+        document.getElementById('errSalesReason').classList.toggle('hidden', !!salesReason);
+        if (!salesReason) valid = false;
+
+        if (!valid) {
+          showToast('請確認紅色提示的必填欄位');
+          return;
+        }
+
+        const now = new Date();
+        const newRecord = {
+          id: `${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+          code: generateCheckinCode(now),
+          timestamp: formatTimestamp(now),
+          role: '業務',
+          branch,
+          name,
+          phone: normalizePhone(phone),
+          salesCount: repCount,
+          count,
+          reason: salesReason
+        };
+
+        submitBtn.disabled = true;
+        submitLabel.textContent = '資料送出中...';
+        try {
+          const result = await syncToGoogleSheet(newRecord);
+          if (result.code) newRecord.code = result.code;
+
+          records = loadRecords();
+          records.unshift(newRecord);
+          saveRecords();
+
+          e.target.reset();
+          repCountInput.value = '1';
+          countInput.value = '1';
+          resetSalesReasons();
+          showSuccessPass(newRecord);
+        } catch (err) {
+          showToast('網路連線異常，請再試一次或通知服務台');
+        } finally {
+          submitBtn.disabled = false;
+          submitLabel.textContent = '完成業務入園登記';
+        }
+      });
+
+      [
+        ['visitorName', 'errVisitorName'],
+        ['visitorPhone', 'errVisitorPhone'],
+        ['visitorCount', 'errVisitorCount'],
+        ['salesBranch', 'errSalesBranch'],
+        ['salesName', 'errSalesName'],
+        ['salesPhone', 'errSalesPhone'],
+        ['salesRepCount', 'errSalesRepCount'],
+        ['salesClientCount', 'errSalesCount']
+      ].forEach(([inputId, errId]) => {
+        document.getElementById(inputId).addEventListener('input', () => {
+          document.getElementById(errId).classList.add('hidden');
+        });
+      });
+
+      document.getElementById('btnLogoHome').addEventListener('click', () => switchView('home'));
+      document.getElementById('btnSelectVisitor').addEventListener('click', () => switchView('visitor'));
+      document.getElementById('btnSelectSales').addEventListener('click', () => switchView('sales'));
+      document.getElementById('btnVisitorBack').addEventListener('click', () => switchView('home'));
+      document.getElementById('btnSalesBack').addEventListener('click', () => switchView('home'));
+      document.getElementById('btnSwitchToSales').addEventListener('click', () => switchView('sales'));
+      document.getElementById('btnSwitchToVisitor').addEventListener('click', () => switchView('visitor'));
+      document.getElementById('btnSuccessHome').addEventListener('click', () => switchView('home'));
+
+      records = loadRecords();
+      updateClock();
+      setInterval(updateClock, 15000);
+    })();
+  </script>
+</body>
+</html>

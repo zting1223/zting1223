@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>龍巖富岡｜入園管理紀錄</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pine: {
+              50: '#F2F6F4',
+              100: '#E0EBE5',
+              200: '#C2D7CC',
+              600: '#355A4B',
+              700: '#2C4A3E',
+              800: '#223B31',
+              900: '#192C24',
+            },
+            stonewarm: {
+              50: '#FAF9F6',
+              100: '#F4F1EA',
+              200: '#E7E2D8',
+              300: '#D4CCC0',
+              500: '#78736A',
+              700: '#494640',
+              900: '#232624',
+            },
+            bronze: {
+              50: '#FAF6EE',
+              100: '#F2E8D5',
+              500: '#A6895B',
+              600: '#8C6F43',
+              700: '#705834',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #232624;
+      background-image: radial-gradient(circle at 18% 0%, rgba(44, 74, 62, 0.06) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 15%, rgba(166, 137, 91, 0.07) 0%, transparent 40%);
+      min-height: 100vh;
+    }
+    .fade-in {
+      animation: fadeIn 0.24s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-pine-100 selection:text-pine-900">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stonewarm-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-pine-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M9 12h6"/>
+            <path d="M9 16h4"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-serif font-semibold text-base sm:text-lg text-pine-900 tracking-wide truncate">龍巖富岡</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-bronze-50 text-bronze-700 border border-bronze-100 shrink-0">管理紀錄後台</span>
+          </div>
+          <div id="liveClock" class="text-xs text-stonewarm-500 font-medium truncate">載入時間中...</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnRefresh" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-pine-800 bg-stonewarm-100 hover:bg-stonewarm-200 border border-stonewarm-200 transition-colors">
+          <svg class="w-4 h-4 text-pine-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+          <span class="hidden sm:inline">重新整理</span>
+        </button>
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-pine-700 hover:bg-pine-800 text-white transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>匯出 CSV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 fade-in">
+    <!-- Cloud Sync Status Banner -->
+    <div id="syncBanner" class="mb-5 rounded-xl px-4 py-3 border text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2 bg-white border-stonewarm-200 text-stonewarm-700">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-bronze-500 shrink-0"></span>
+        <span id="syncStatusText" class="truncate">尚未設定 Google 試算表網址，目前顯示本機紀錄</span>
+      </div>
+      <button id="btnOpenSettings" type="button" class="text-xs font-semibold text-pine-700 hover:text-pine-900 underline underline-offset-2 shrink-0">
+        設定試算表網址
+      </button>
+    </div>
+
+    <!-- Action Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <h1 class="font-serif text-xl sm:text-2xl font-bold text-pine-900">入園登記管理紀錄</h1>
+        <p class="text-xs sm:text-sm text-stonewarm-500 mt-0.5">支援 Google 試算表雲端同步讀取、條件篩選、CSV 匯入與匯出報表。</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="csvImportInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-stonewarm-100 text-stonewarm-900 border border-stonewarm-200 transition">
+          <svg class="w-4 h-4 text-pine-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>匯入 CSV</span>
+        </label>
+        <input id="csvImportInput" type="file" accept=".csv,text/csv" class="hidden" />
+
+        <button id="btnClearAllTrigger" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-red-50 text-red-700 border border-stonewarm-200 hover:border-red-200 transition">
+          清空紀錄
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+      <div class="bg-white rounded-xl p-4 border border-stonewarm-200 shadow-xs">
+        <div class="text-xs text-stonewarm-500 mb-1">總登記筆數</div>
+        <div id="statTotalEntries" class="text-2xl font-bold text-pine-900">0</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-stonewarm-200 shadow-xs">
+        <div class="text-xs text-stonewarm-500 mb-1">訪客總人數</div>
+        <div id="statVisitorPeople" class="text-2xl font-bold text-pine-700">0 位</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-stonewarm-200 shadow-xs">
+        <div class="text-xs text-stonewarm-500 mb-1">業務人數 / 客戶數</div>
+        <div id="statSalesSummary" class="text-2xl font-bold text-bronze-700">0位 / 0位</div>
+      </div>
+      <div class="bg-white rounded-xl p-4 border border-stonewarm-200 shadow-xs">
+        <div class="text-xs text-stonewarm-500 mb-1">參觀 · 祭拜 · 晉塔</div>
+        <div id="statReasonBreakdown" class="text-lg font-bold text-stonewarm-900 pt-1">0 · 0 · 0</div>
+      </div>
+    </div>
+
+    <!-- Filter & Search Bar + Records List -->
+    <div class="bg-white rounded-2xl border border-stonewarm-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-stonewarm-200 flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-stonewarm-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="adminSearch" type="text" placeholder="搜尋姓名、手機、營業處或編號..."
+            class="w-full h-10 pl-10 pr-3 rounded-xl border border-stonewarm-200 bg-stonewarm-50/70 text-sm text-stonewarm-900 focus:bg-white focus:border-pine-700 focus:outline-none" />
+        </div>
+        <div class="flex gap-2">
+          <select id="filterRole" aria-label="篩選身份" class="h-10 px-3 rounded-xl border border-stonewarm-200 bg-stonewarm-50/70 text-sm text-stonewarm-900 focus:bg-white focus:border-pine-700 focus:outline-none">
+            <option value="all">全部身份</option>
+            <option value="訪客">僅訪客</option>
+            <option value="業務">僅業務</option>
+          </select>
+          <select id="filterReason" aria-label="篩選入園原因" class="h-10 px-3 rounded-xl border border-stonewarm-200 bg-stonewarm-50/70 text-sm text-stonewarm-900 focus:bg-white focus:border-pine-700 focus:outline-none">
+            <option value="all">全部原因</option>
+            <option value="參觀">參觀</option>
+            <option value="祭拜">祭拜</option>
+            <option value="晉塔">晉塔</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="recordsContainer" class="divide-y divide-stonewarm-100"></div>
+    </div>
+  </main>
+
+  <!-- Settings Modal for Apps Script URL -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stonewarm-200 fade-in">
+      <h3 id="settingsModalTitle" class="font-serif text-lg font-bold text-pine-900 mb-2">設定 Google 試算表同步網址</h3>
+      <p class="text-xs sm:text-sm text-stonewarm-500 mb-4 leading-relaxed">貼上您部署好的 Google Apps Script 網頁應用程式網址（以 <code class="bg-stonewarm-100 px-1 rounded">https://script.google.com/</code> 開頭），此後台將即時讀取雲端試算表紀錄。</p>
+      <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+        class="w-full h-11 px-3.5 rounded-xl border border-stonewarm-300 text-sm text-stonewarm-900 focus:border-pine-700 focus:outline-none mb-5" />
+      <div class="flex justify-end gap-2.5">
+        <button id="btnCancelSettings" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-stonewarm-100 hover:bg-stonewarm-200 text-stonewarm-900 transition">取消</button>
+        <button id="btnSaveSettings" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-pine-700 hover:bg-pine-800 text-white transition">儲存並同步</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-stonewarm-200 fade-in">
+      <h3 id="confirmModalTitle" class="font-serif text-lg font-bold text-pine-900 mb-2">確認清空所有紀錄？</h3>
+      <p id="confirmModalDesc" class="text-sm text-stonewarm-500 mb-6">清空後將無法復原目前的入園登記紀錄（若已串接 Google 試算表亦會同步清空資料列）。建議先匯出 CSV 備份。</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="btnCancelModal" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-stonewarm-100 hover:bg-stonewarm-200 text-stonewarm-900 transition">取消</button>
+        <button id="btnConfirmModal" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition">確認清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-pine-900 text-white text-sm font-medium shadow-lg fade-in" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      // ============================================================
+      // 【重要設定】可將 Google Apps Script 網址直接貼在下方引號內，
+      // 或直接在網頁右上角點選「設定試算表網址」儲存。
+      // ============================================================
+      const DEFAULT_GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzUo4SRgTwmJymIDMMY_SwifmZsEqMRCME7qh-caEZasr5g_wmMt6_J1Z1Nf3nv7YZC/exec';
+
+      const STORAGE_KEY = 'memorial_park_checkin_records_v1';
+      const URL_STORAGE_KEY = 'memorial_park_gas_url_v1';
+
+      let records = [];
+      let toastTimer = null;
+
+      function getGasUrl() {
+        if (DEFAULT_GOOGLE_SHEET_WEBAPP_URL) return DEFAULT_GOOGLE_SHEET_WEBAPP_URL.trim();
+        try {
+          return (localStorage.getItem(URL_STORAGE_KEY) || '').trim();
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function setGasUrl(url) {
+        try {
+          if (url) localStorage.setItem(URL_STORAGE_KEY, url.trim());
+          else localStorage.removeItem(URL_STORAGE_KEY);
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      function loadLocalRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {
+          // Fallback
+        }
+        return [];
+      }
+
+      function saveLocalRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2800);
+      }
+
+      function updateSyncBanner(state, message) {
+        const dot = document.getElementById('syncDot');
+        const text = document.getElementById('syncStatusText');
+        text.textContent = message;
+        dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
+          state === 'connected' ? 'bg-emerald-600' :
+          state === 'error' ? 'bg-red-600' : 'bg-bronze-500'
+        );
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const hh = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        const day = weekdays[now.getDay()];
+        document.getElementById('liveClock').textContent = `${yyyy}/${mm}/${dd} (${day}) ${hh}:${min}`;
+      }
+
+      async function fetchRecords(showFeedback) {
+        const gasUrl = getGasUrl();
+        if (!gasUrl) {
+          records = loadLocalRecords();
+          updateSyncBanner('local', '尚未設定 Google 試算表網址，目前顯示本機紀錄');
+          renderAdmin();
+          if (showFeedback) showToast('已重新載入本機紀錄');
+          return;
+        }
+
+        updateSyncBanner('local', '正在從 Google 試算表同步紀錄...');
+        try {
+          const sep = gasUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${gasUrl}${sep}action=list&t=${Date.now()}`);
+          if (!res.ok) throw new Error('HTTP error');
+          const data = await res.json();
+          if (!data || !data.ok || !Array.isArray(data.records)) {
+            throw new Error('格式異常');
+          }
+          records = data.records;
+          saveLocalRecords();
+          updateSyncBanner('connected', `已連線 Google 試算表（共 ${records.length} 筆雲端紀錄）`);
+          renderAdmin();
+          if (showFeedback) showToast('已同步最新雲端紀錄');
+        } catch (err) {
+          records = loadLocalRecords();
+          updateSyncBanner('error', '無法連線至 Google 試算表，請確認網址與「所有人」存取權限（目前顯示本機快取）');
+          renderAdmin();
+          if (showFeedback) showToast('雲端同步失敗，請確認試算表部署權限');
+        }
+      }
+
+      async function deleteRecordRemote(id) {
+        const gasUrl = getGasUrl();
+        if (!gasUrl) return;
+        await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete', id })
+        });
+      }
+
+      async function clearRecordsRemote() {
+        const gasUrl = getGasUrl();
+        if (!gasUrl) return;
+        await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'clear' })
+        });
+      }
+
+      function renderAdmin() {
+        const searchTerm = document.getElementById('adminSearch').value.trim().toLowerCase();
+        const roleFilter = document.getElementById('filterRole').value;
+        const reasonFilter = document.getElementById('filterReason').value;
+
+        let visitorPeople = 0;
+        let salesRepTotal = 0;
+        let salesClients = 0;
+        let countTour = 0;
+        let countWorship = 0;
+        let countTower = 0;
+
+        records.forEach((r) => {
+          if (r.role === '訪客') {
+            visitorPeople += Number(r.count) || 0;
+          } else {
+            salesRepTotal += Number(r.salesCount != null && r.salesCount !== '' ? r.salesCount : 1) || 0;
+            salesClients += Number(r.count) || 0;
+          }
+          if (r.reason === '參觀') countTour += 1;
+          else if (r.reason === '祭拜') countWorship += 1;
+          else if (r.reason === '晉塔') countTower += 1;
+        });
+
+        document.getElementById('statTotalEntries').textContent = String(records.length);
+        document.getElementById('statVisitorPeople').textContent = `${visitorPeople} 位`;
+        document.getElementById('statSalesSummary').textContent = `${salesRepTotal}位 / ${salesClients}位`;
+        document.getElementById('statReasonBreakdown').textContent = `${countTour} · ${countWorship} · ${countTower}`;
+
+        const filtered = records.filter((r) => {
+          if (roleFilter !== 'all' && r.role !== roleFilter) return false;
+          if (reasonFilter !== 'all' && r.reason !== reasonFilter) return false;
+          if (searchTerm) {
+            const haystack = `${r.name} ${r.phone} ${r.branch || ''} ${r.code}`.toLowerCase();
+            if (!haystack.includes(searchTerm)) return false;
+          }
+          return true;
+        });
+
+        const container = document.getElementById('recordsContainer');
+        container.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'py-14 px-6 text-center text-stonewarm-500';
+          empty.innerHTML = `
+            <p class="text-sm font-medium text-stonewarm-700 mb-1">${records.length === 0 ? '尚無入園登記紀錄' : '沒有符合篩選條件的紀錄'}</p>
+            <p class="text-xs">${records.length === 0 ? '串接 Google 試算表後，所有手機掃碼送出的紀錄都會即時顯示於此，也可透過「匯入 CSV」載入檔案。' : '請嘗試調整搜尋關鍵字或篩選條件。'}</p>
+          `;
+          container.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((r) => {
+          const item = document.createElement('div');
+          item.className = 'p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-stonewarm-50/70 transition-colors';
+
+          const badgeClass = r.role === '訪客'
+            ? 'bg-pine-50 text-pine-800 border border-pine-200'
+            : 'bg-bronze-50 text-bronze-700 border border-bronze-100';
+
+          const left = document.createElement('div');
+          left.className = 'space-y-1 min-w-0';
+
+          const topLine = document.createElement('div');
+          topLine.className = 'flex flex-wrap items-center gap-2';
+
+          const roleTag = document.createElement('span');
+          roleTag.className = `px-2 py-0.5 rounded-full text-xs font-semibold ${badgeClass}`;
+          roleTag.textContent = r.role;
+
+          const reasonTag = document.createElement('span');
+          reasonTag.className = 'px-2 py-0.5 rounded-full text-xs font-medium bg-stonewarm-100 text-stonewarm-700';
+          reasonTag.textContent = r.reason;
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'font-semibold text-stonewarm-900 text-sm sm:text-base';
+          nameSpan.textContent = r.role === '業務' ? `${r.branch}｜${r.name}` : r.name;
+
+          topLine.appendChild(roleTag);
+          topLine.appendChild(reasonTag);
+          topLine.appendChild(nameSpan);
+
+          const metaLine = document.createElement('div');
+          metaLine.className = 'flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stonewarm-500';
+          const salesNum = r.salesCount != null && r.salesCount !== '' ? r.salesCount : 1;
+          const countLabel = r.role === '訪客'
+            ? `人數：${r.count} 位`
+            : `業務人數：${salesNum} 位　｜　客戶人數：${r.count} 位`;
+          metaLine.textContent = `手機：${r.phone}　｜　${countLabel}　｜　${r.timestamp}`;
+
+          left.appendChild(topLine);
+          left.appendChild(metaLine);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center justify-between sm:justify-end gap-3 shrink-0';
+
+          const codeSpan = document.createElement('span');
+          codeSpan.className = 'font-mono text-xs text-stonewarm-500';
+          codeSpan.textContent = r.code;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'text-xs font-medium text-stonewarm-500 hover:text-red-600 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors';
+          delBtn.textContent = '刪除';
+          delBtn.addEventListener('click', async () => {
+            try {
+              await deleteRecordRemote(r.id);
+              records = records.filter((rec) => rec.id !== r.id);
+              saveLocalRecords();
+              renderAdmin();
+              showToast('已刪除該筆登記紀錄');
+            } catch (err) {
+              showToast('雲端刪除失敗，請稍後再試');
+            }
+          });
+
+          right.appendChild(codeSpan);
+          right.appendChild(delBtn);
+
+          item.appendChild(left);
+          item.appendChild(right);
+          container.appendChild(item);
+        });
+      }
+
+      function exportCsv() {
+        if (records.length === 0) {
+          showToast('目前沒有可匯出的登記紀錄');
+          return;
+        }
+        const headers = ['登記編號', '登記時間', '身份', '營業處', '姓名', '手機', '業務人數', '訪客/客戶人數', '入園原因'];
+        const escapeCell = (val) => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`;
+        const lines = [headers.map(escapeCell).join(',')];
+        records.forEach((r) => {
+          lines.push([
+            r.code,
+            r.timestamp,
+            r.role,
+            r.branch || '-',
+            r.name,
+            r.phone,
+            r.role === '業務' ? (r.salesCount != null && r.salesCount !== '' ? r.salesCount : 1) : '-',
+            r.count,
+            r.reason
+          ].map(escapeCell).join(','));
+        });
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const today = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `龍巖富岡_入園登記紀錄_${today}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已匯出 CSV 檔案');
+      }
+
+      function parseCsvLine(line) {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') {
+              current += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              current += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              result.push(current.trim());
+              current = '';
+            } else {
+              current += ch;
+            }
+          }
+        }
+        result.push(current.trim());
+        return result;
+      }
+
+      document.getElementById('csvImportInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = String(ev.target.result || '').replace(/^\uFEFF/, '');
+          const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+          if (lines.length <= 1) {
+            showToast('CSV 檔案內容為空');
+            return;
+          }
+          let importedCount = 0;
+          const existingCodes = new Set(records.map((r) => `${r.code}-${r.timestamp}`));
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i]);
+            if (cols.length < 9) continue;
+            const [code, timestamp, role, branch, name, phone, salesCountStr, countStr, reason] = cols;
+            if (!name || (role !== '訪客' && role !== '業務')) continue;
+            const key = `${code}-${timestamp}`;
+            if (existingCodes.has(key)) continue;
+            records.push({
+              id: `imp-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 5)}`,
+              code: code || `#IMP-${i}`,
+              timestamp: timestamp || '',
+              role,
+              branch: branch === '-' ? '' : branch,
+              name,
+              phone,
+              salesCount: role === '業務' ? (parseInt(salesCountStr, 10) || 1) : '',
+              count: parseInt(countStr, 10) || 0,
+              reason: reason || '參觀'
+            });
+            existingCodes.add(key);
+            importedCount++;
+          }
+          saveLocalRecords();
+          renderAdmin();
+          showToast(importedCount > 0 ? `已匯入 ${importedCount} 筆登記紀錄` : '未發現新的可匯入紀錄');
+          e.target.value = '';
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      // Settings Modal
+      const settingsModal = document.getElementById('settingsModal');
+      const gasUrlInput = document.getElementById('gasUrlInput');
+      document.getElementById('btnOpenSettings').addEventListener('click', () => {
+        gasUrlInput.value = getGasUrl();
+        settingsModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCancelSettings').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+      });
+      document.getElementById('btnSaveSettings').addEventListener('click', () => {
+        const val = gasUrlInput.value.trim();
+        if (val && !val.startsWith('https://')) {
+          showToast('請輸入以 https:// 開頭的正確網址');
+          return;
+        }
+        setGasUrl(val);
+        settingsModal.classList.add('hidden');
+        fetchRecords(true);
+      });
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.classList.add('hidden');
+      });
+
+      document.getElementById('btnRefresh').addEventListener('click', () => fetchRecords(true));
+      document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+      document.getElementById('adminSearch').addEventListener('input', renderAdmin);
+      document.getElementById('filterRole').addEventListener('change', renderAdmin);
+      document.getElementById('filterReason').addEventListener('change', renderAdmin);
+
+      // Clear All Modal
+      const confirmModal = document.getElementById('confirmModal');
+      document.getElementById('btnClearAllTrigger').addEventListener('click', () => {
+        if (records.length === 0) {
+          showToast('目前沒有可清空的紀錄');
+          return;
+        }
+        confirmModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCancelModal').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+      });
+      document.getElementById('btnConfirmModal').addEventListener('click', async () => {
+        try {
+          await clearRecordsRemote();
+          records = [];
+          saveLocalRecords();
+          renderAdmin();
+          confirmModal.classList.add('hidden');
+          showToast('已清空所有入園登記紀錄');
+        } catch (err) {
+          showToast('雲端清空失敗，請稍後再試');
+        }
+      });
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) confirmModal.classList.add('hidden');
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY && !getGasUrl()) {
+          records = loadLocalRecords();
+          renderAdmin();
+        }
+      });
+
+      fetchRecords(false);
+      updateClock();
+      setInterval(updateClock, 15000);
+    })();
+  </script>
+</body>
+</html>
