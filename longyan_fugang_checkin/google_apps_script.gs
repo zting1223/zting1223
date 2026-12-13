@@ -13,6 +13,7 @@
  * 6. 將該網址貼入 index.html 與 admin.html 中的 GOOGLE_SHEET_WEBAPP_URL 引號內即可。
  */
 
+const TZ = 'Asia/Taipei'; // 一律使用台灣標準時間
 const SHEET_NAME = '入園登記紀錄';
 const HEADERS = ['登記編號', '登記時間', '身份', '營業處', '姓名', '手機', '業務人數', '訪客/客戶人數', '入園原因', '紀錄ID'];
 
@@ -48,7 +49,7 @@ function doGet(e) {
         if (!row[4]) continue;
         records.push({
           code: String(row[0] || ''),
-          timestamp: String(row[1] || ''),
+          timestamp: row[1] instanceof Date ? Utilities.formatDate(row[1], TZ, 'yyyy/MM/dd HH:mm:ss') : String(row[1] || '').replace(/^'/, ''),
           role: String(row[2] || ''),
           branch: row[3] === '-' ? '' : String(row[3] || ''),
           name: String(row[4] || ''),
@@ -76,14 +77,14 @@ function doPost(e) {
     if (body.action === 'append' && body.record) {
       const r = body.record;
       const now = new Date();
-      const tz = Session.getScriptTimeZone() || 'Asia/Taipei';
+      const tz = TZ;
       const dateKey = Utilities.formatDate(now, tz, 'yyyyMMdd');
       const seq = String(Math.max(1, sheet.getLastRow())).padStart(3, '0');
       const code = '#' + dateKey + '-' + seq;
 
       sheet.appendRow([
         code,
-        r.timestamp || Utilities.formatDate(now, tz, 'yyyy/MM/dd HH:mm:ss'),
+        "'" + Utilities.formatDate(now, tz, 'yyyy/MM/dd HH:mm:ss'), // 以台灣時間為準存成文字，避免試算表時區再轉換
         r.role || '',
         r.role === '業務' ? (r.branch || '') : '-',
         r.name || '',

@@ -568,34 +568,36 @@
         }, 3000);
       }
 
+      function taipeiParts(dateObj) {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Taipei',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit',
+          hour12: false, weekday: 'short'
+        }).formatToParts(dateObj);
+        const p = {};
+        parts.forEach((part) => { p[part.type] = part.value; });
+        // hour can be '24' at midnight in some browsers
+        if (p.hour === '24') p.hour = '00';
+        const weekdayMap = { Sun: '日', Mon: '一', Tue: '二', Wed: '三', Thu: '四', Fri: '五', Sat: '六' };
+        p.weekdayZh = weekdayMap[p.weekday] || '';
+        return p;
+      }
+
       function updateClock() {
-        const now = new Date();
-        const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-        const yyyy = now.getFullYear();
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const dd = String(now.getDate()).padStart(2, '0');
-        const hh = String(now.getHours()).padStart(2, '0');
-        const min = String(now.getMinutes()).padStart(2, '0');
-        const day = weekdays[now.getDay()];
-        document.getElementById('liveClock').textContent = `${yyyy}/${mm}/${dd} (${day}) ${hh}:${min}`;
+        const p = taipeiParts(new Date());
+        document.getElementById('liveClock').textContent = `${p.year}/${p.month}/${p.day} (${p.weekdayZh}) ${p.hour}:${p.minute}`;
       }
 
       function formatTimestamp(dateObj) {
-        const yyyy = dateObj.getFullYear();
-        const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
-        const dd = String(dateObj.getDate()).padStart(2, '0');
-        const hh = String(dateObj.getHours()).padStart(2, '0');
-        const min = String(dateObj.getMinutes()).padStart(2, '0');
-        const ss = String(dateObj.getSeconds()).padStart(2, '0');
-        return `${yyyy}/${mm}/${dd} ${hh}:${min}:${ss}`;
+        const p = taipeiParts(dateObj);
+        return `${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}:${p.second}`;
       }
 
       function generateCheckinCode(dateObj) {
-        const yyyy = dateObj.getFullYear();
-        const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
-        const dd = String(dateObj.getDate()).padStart(2, '0');
+        const p = taipeiParts(dateObj);
         const suffix = String(Math.floor(100 + Math.random() * 900));
-        return `#${yyyy}${mm}${dd}-${suffix}`;
+        return `#${p.year}${p.month}${p.day}-${suffix}`;
       }
 
       async function syncToGoogleSheet(record) {
